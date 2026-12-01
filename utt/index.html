@@ -10,8 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./utt.css" />
 </head>
-<body>
+<body class="utt-page">
   <div id="app">
     <header id="topbar">
       <div class="top-left">
@@ -29,6 +30,15 @@
         </a>
       </div>
 
+      <nav class="utt-mode-tabs" aria-label="Chế độ học UTT">
+        <button type="button" class="utt-mode-btn active" data-utt-mode="practice">
+          <i class="fa-solid fa-table" aria-hidden="true"></i> Thực hành
+        </button>
+        <button type="button" class="utt-mode-btn" data-utt-mode="guide">
+          <i class="fa-solid fa-sitemap" aria-hidden="true"></i> Tư duy kẻ bảng
+        </button>
+      </nav>
+
       <div class="top-right">
         <a class="contact-link yt" href="https://www.youtube.com/@tirumisaa" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
         <a class="contact-link dc" href="https://discord.gg/WrHnJTBEfR" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord"></i></a>
@@ -36,28 +46,356 @@
       </div>
     </header>
 
-    <main id="main">
-      <section class="view" id="view-utt">
-        <div class="section-head">
-          <h1>Lấy gốc dành cho sinh viên UTT</h1>
-          <p>Khu vực học và luyện tập kiến thức nền tảng dành riêng cho sinh viên Trường Đại học Công nghệ Giao thông Vận tải (UTT).</p>
+    <main id="main" class="utt-main">
+      <!-- PHA 1: SOẠN ĐỀ & XEM TRƯỚC -->
+      <section id="uttPhaseCompose" class="utt-shell">
+        <div class="utt-compose-head">
+          <div>
+            <h1>Lấy gốc Tìm kiếm TTNT (UTT)</h1>
+            <p class="utt-lead">Nhập đề bài từ ảnh, PDF hay gõ tay theo khuôn ngắn gọn rồi bấm giải để kẻ bảng chuẩn lớp học và vẽ đồ thị kéo-thả.</p>
+          </div>
+          <div class="utt-quick-actions">
+            <label class="utt-field-inline">
+              <span>Đề mẫu UTT</span>
+              <select id="uttPresetSelect" aria-label="Chọn đề mẫu lớp học"></select>
+            </label>
+            <label class="utt-field-inline">
+              <span>Bài đã lưu</span>
+              <select id="uttSavedSelect" aria-label="Mở bài đã lưu trên máy"></select>
+            </label>
+            <button type="button" id="uttDeleteSavedBtn" class="utt-btn utt-btn-ghost" title="Xóa bài đang chọn khỏi máy" hidden>
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
-        <!-- shortcut: static empty placeholder until UTT lessons/exercises are added -->
-        <div class="utt-empty">
-          <i class="fa-solid fa-book-open utt-empty-ico" aria-hidden="true"></i>
-          <h2>Chưa có nội dung</h2>
-          <p>Các bài học và bài tập lấy gốc dành cho sinh viên UTT sẽ được cập nhật tại đây.</p>
+
+        <div class="utt-compose-grid">
+          <div class="utt-compose-left">
+            <div class="utt-algo-bar">
+              <label class="utt-field">
+                <span>Thuật toán</span>
+                <select id="uttAlgoSelect"></select>
+              </label>
+              <label class="utt-field">
+                <span>Loại đồ thị</span>
+                <select id="uttDirectedSelect">
+                  <option value="true">Có hướng (→)</option>
+                  <option value="false">Vô hướng (—)</option>
+                </select>
+              </label>
+              <label class="utt-field" id="uttBeamKWrap" hidden>
+                <span>Bề rộng k</span>
+                <input type="number" id="uttBeamK" min="1" step="1" value="2" />
+              </label>
+              <label class="utt-field" id="uttDepthWrap" hidden>
+                <span>Giới hạn ℓ</span>
+                <input type="number" id="uttDepthLimit" min="0" step="1" value="1" />
+              </label>
+              <label class="utt-field" id="uttHOrderWrap" hidden>
+                <span>Ưu tiên h</span>
+                <select id="uttHOrder">
+                  <option value="min">h nhỏ hơn (mặc định)</option>
+                  <option value="max">h lớn hơn</option>
+                </select>
+              </label>
+              <label class="utt-field" id="uttDfsModeWrap" hidden>
+                <span>Lọc lặp DFS</span>
+                <select id="uttDfsMode">
+                  <option value="pop">Khi lấy khỏi OPEN (Slide 30)</option>
+                  <option value="push">Ngay lúc đẩy kề</option>
+                </select>
+              </label>
+              <label class="utt-field" id="uttTieWrap" hidden>
+                <span>Khi bằng f</span>
+                <select id="uttAstarTie">
+                  <option value="fifo">Vào trước lấy trước (Slide 121/124)</option>
+                  <option value="h">h nhỏ hơn (Slide 126)</option>
+                </select>
+              </label>
+              <label class="utt-check" id="uttClosedWrap" hidden>
+                <input type="checkbox" id="uttShowClosed" />
+                <span>Hiện cột CLOSED</span>
+              </label>
+            </div>
+
+            <div class="utt-algo-tip" id="uttAlgoGuide"></div>
+
+            <div class="utt-editor-bar">
+              <div class="utt-seg" role="tablist" aria-label="Kiểu nhập đề">
+                <button type="button" class="utt-seg-btn active" data-input-tab="text" role="tab" aria-selected="true">
+                  <i class="fa-solid fa-align-left" aria-hidden="true"></i> Văn bản UTT
+                </button>
+                <button type="button" class="utt-seg-btn" data-input-tab="form" role="tab" aria-selected="false">
+                  <i class="fa-solid fa-list-check" aria-hidden="true"></i> Sửa từng dòng
+                </button>
+              </div>
+              <button type="button" id="uttCopyPromptBtn" class="utt-btn utt-btn-secondary">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Copy Prompt AI
+              </button>
+            </div>
+
+            <div id="uttTextPane">
+              <textarea id="uttSpecInput" class="utt-textarea mono" rows="13" spellcheck="false" aria-label="Nhập đề bài theo định dạng UTT"></textarea>
+            </div>
+
+            <div id="uttFormPane" class="utt-form-pane" hidden>
+              <div class="utt-form-endpoints">
+                <label class="utt-field">
+                  <span>Đỉnh đầu (Start)</span>
+                  <input type="text" id="uttFormStart" class="mono" placeholder="VD: A" />
+                </label>
+                <label class="utt-field">
+                  <span>Đỉnh đích (cách nhau dấu phẩy)</span>
+                  <input type="text" id="uttFormGoals" class="mono" placeholder="VD: B hoặc L, N" />
+                </label>
+              </div>
+              <div class="utt-form-group" id="uttFormNodesGroup">
+                <div class="utt-form-subhead">
+                  <span>Danh sách đỉnh &amp; trọng số h(u)</span>
+                  <button type="button" id="uttAddNodeBtn" class="utt-btn utt-btn-ghost">+ Thêm đỉnh</button>
+                </div>
+                <div id="uttFormNodesList" class="utt-form-rows"></div>
+              </div>
+              <div class="utt-form-group">
+                <div class="utt-form-subhead">
+                  <span>Danh sách cạnh (giữ nguyên thứ tự trên–dưới)</span>
+                  <button type="button" id="uttAddEdgeBtn" class="utt-btn utt-btn-ghost">+ Thêm cạnh</button>
+                </div>
+                <div id="uttFormEdgesList" class="utt-form-rows"></div>
+              </div>
+            </div>
+
+            <div id="uttParseFeedback" class="utt-feedback" hidden></div>
+
+            <div class="utt-compose-cta">
+              <button type="button" id="uttSolveBtn" class="utt-btn utt-btn-primary">
+                <span>Giải &amp; Kẻ bảng</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="utt-compose-right">
+            <div class="utt-canvas-wrap utt-preview-wrap">
+              <div class="utt-canvas-toolbar">
+                <span class="utt-canvas-caption">Xem trước đồ thị (kéo đỉnh để xếp vị trí)</span>
+                <div class="utt-zoom-group">
+                  <button type="button" class="utt-icon-btn" data-zoom="preview-in" title="Phóng to" aria-label="Phóng to"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                  <button type="button" class="utt-icon-btn" data-zoom="preview-out" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                  <button type="button" class="utt-icon-btn" data-zoom="preview-fit" title="Vừa khung" aria-label="Vừa khung"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+                  <button type="button" class="utt-icon-btn" data-zoom="preview-relayout" title="Sắp lại tầng" aria-label="Sắp lại tầng"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <canvas id="uttPreviewCanvas" class="utt-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHA 2: XEM BÀI GIẢI -->
+      <section id="uttPhaseResult" class="utt-shell" hidden>
+        <div id="uttShareBanner" class="utt-banner" hidden>
+          <span><i class="fa-solid fa-link" aria-hidden="true"></i> Bạn đang xem bài giải từ link chia sẻ (bài nháp cá nhân trên máy bạn vẫn được giữ nguyên).</span>
+          <div class="utt-banner-actions">
+            <button type="button" id="uttSaveSharedBtn" class="utt-btn utt-btn-secondary">Lưu vào máy tôi</button>
+            <button type="button" id="uttCloneSharedBtn" class="utt-btn utt-btn-ghost">Sửa thành bài mới</button>
+            <button type="button" id="uttDismissBannerBtn" class="utt-icon-btn" aria-label="Ẩn thông báo"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <div class="utt-result-topbar">
+          <div class="utt-result-meta">
+            <button type="button" id="uttBackComposeBtn" class="utt-btn utt-btn-secondary">
+              <i class="fa-solid fa-pen" aria-hidden="true"></i> Sửa đề
+            </button>
+            <div class="utt-result-heading">
+              <strong id="uttResultTitle"></strong>
+              <span id="uttResultSubtitle" class="mono"></span>
+            </div>
+          </div>
+          <div class="utt-result-actions">
+            <button type="button" id="uttSaveProblemBtn" class="utt-btn utt-btn-secondary">
+              <i class="fa-solid fa-bookmark" aria-hidden="true"></i> Lưu bài
+            </button>
+            <button type="button" id="uttShareBtn" class="utt-btn utt-btn-secondary">
+              <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Chia sẻ link
+            </button>
+            <button type="button" id="uttCopyMdBtn" class="utt-btn utt-btn-secondary">
+              <i class="fa-solid fa-copy" aria-hidden="true"></i> Copy Markdown
+            </button>
+          </div>
+        </div>
+
+        <div id="uttSavePopover" class="utt-save-row" hidden>
+          <label class="utt-field-inline">
+            <span>Tên bài lưu</span>
+            <input type="text" id="uttSaveTitleInput" placeholder="VD: A → B · Nhánh cận" />
+          </label>
+          <button type="button" id="uttConfirmSaveBtn" class="utt-btn utt-btn-primary">Xác nhận lưu</button>
+          <button type="button" id="uttCancelSaveBtn" class="utt-btn utt-btn-ghost">Hủy</button>
+        </div>
+
+        <div class="utt-mobile-tabs" role="tablist" aria-label="Chuyển vùng xem trên điện thoại">
+          <button type="button" class="utt-seg-btn active" data-mobile-pane="graph">
+            <i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> Đồ thị
+          </button>
+          <button type="button" class="utt-seg-btn" data-mobile-pane="table">
+            <i class="fa-solid fa-table-list" aria-hidden="true"></i> Bảng kẻ
+          </button>
+        </div>
+
+        <div class="utt-workspace">
+          <div class="utt-stage">
+            <div id="uttGraphPane" class="utt-graph-pane">
+              <div class="utt-canvas-wrap utt-solve-wrap">
+                <div class="utt-canvas-toolbar">
+                  <div class="utt-legend">
+                    <span class="utt-leg"><i class="utt-dot utt-dot-start"></i>Đầu</span>
+                    <span class="utt-leg"><i class="utt-dot utt-dot-goal"></i>Đích</span>
+                    <span class="utt-leg"><i class="utt-dot utt-dot-active"></i>Đang xét</span>
+                    <span class="utt-leg"><i class="utt-dot utt-dot-open"></i>Đang mở</span>
+                    <span class="utt-leg"><i class="utt-dot utt-dot-closed"></i>Đã xét</span>
+                    <span class="utt-leg"><i class="utt-dot utt-dot-pruned"></i>Bị cắt</span>
+                  </div>
+                  <div class="utt-zoom-group">
+                    <button type="button" class="utt-icon-btn" data-zoom="solve-in" title="Phóng to" aria-label="Phóng to"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                    <button type="button" class="utt-icon-btn" data-zoom="solve-out" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                    <button type="button" class="utt-icon-btn" data-zoom="solve-fit" title="Vừa khung" aria-label="Vừa khung"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+                    <button type="button" class="utt-icon-btn" data-zoom="solve-relayout" title="Sắp lại tầng" aria-label="Sắp lại tầng"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
+                  </div>
+                </div>
+                <canvas id="uttSolveCanvas" class="utt-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="utt-transport" id="uttTransport">
+              <div class="utt-transport-btns">
+                <button type="button" id="uttFirstBtn" class="utt-icon-btn" title="Về bước 0" aria-label="Về bước đầu"><i class="fa-solid fa-backward-fast" aria-hidden="true"></i></button>
+                <button type="button" id="uttPrevBtn" class="utt-icon-btn" title="Lùi 1 bước" aria-label="Lùi 1 bước"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+                <button type="button" id="uttPlayBtn" class="utt-btn utt-btn-primary utt-play-btn" title="Tự chạy từng bước">
+                  <i class="fa-solid fa-play" aria-hidden="true"></i><span>Chạy</span>
+                </button>
+                <button type="button" id="uttNextBtn" class="utt-icon-btn" title="Tiến 1 bước" aria-label="Tiến 1 bước"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+                <button type="button" id="uttLastBtn" class="utt-icon-btn" title="Tới bước cuối" aria-label="Tới bước cuối"><i class="fa-solid fa-forward-fast" aria-hidden="true"></i></button>
+              </div>
+              <div class="utt-transport-info">
+                <span id="uttStepCounter" class="mono">Bước 0 / 0</span>
+                <label class="utt-speed-pick">
+                  <span>Tốc độ</span>
+                  <select id="uttSpeedSelect" aria-label="Tốc độ phát">
+                    <option value="1200">0.7x</option>
+                    <option value="850" selected>1x</option>
+                    <option value="520">1.5x</option>
+                    <option value="300">2x</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div id="uttTablePane" class="utt-table-pane">
+              <div id="uttSummaryBar" class="utt-summary-bar" role="button" tabindex="0" title="Bấm để xem cách truy vết ngược và kiểm tra chi phí">
+                <div class="utt-sum-cell">
+                  <span class="utt-sum-label">Thứ tự duyệt (TTD)</span>
+                  <strong id="uttSumVisit" class="mono">—</strong>
+                </div>
+                <div class="utt-sum-cell">
+                  <span class="utt-sum-label">Đường nghiệm (Đg ng)</span>
+                  <strong id="uttSumPath" class="mono utt-path-val">—</strong>
+                </div>
+                <div class="utt-sum-cell">
+                  <span class="utt-sum-label" id="uttSumCostLabel">Tổng chi phí</span>
+                  <strong id="uttSumCost" class="mono utt-cost-val">—</strong>
+                </div>
+              </div>
+
+              <div id="uttSummaryNotes" class="utt-summary-notes" hidden></div>
+
+              <div class="utt-table-head">
+                <span class="utt-table-hint">Bấm vào <strong>tiêu đề cột</strong> hoặc <strong>từng hàng</strong> để xem giải thích chuẩn slide UTT.</span>
+                <div class="utt-seg" role="group" aria-label="Kiểu hiển thị bảng">
+                  <button type="button" class="utt-seg-btn" data-table-mode="step">Hiện từng bước</button>
+                  <button type="button" class="utt-seg-btn active" data-table-mode="all">Hiện cả bảng</button>
+                </div>
+              </div>
+
+              <div class="utt-table-scroll">
+                <table id="uttTable" class="utt-table">
+                  <thead id="uttTableHead"></thead>
+                  <tbody id="uttTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NGĂN TƯ DUY KẺ BẢNG (INLINE READ MODE) -->
+      <section id="uttGuideView" class="utt-guide" hidden>
+        <h1>Tư duy kẻ bảng Chương 2 TTNT (UTT)</h1>
+        <p class="utt-lead">Toàn bộ các thuật toán tìm kiếm trên đồ thị trong giáo trình UTT không rời rạc mà xoay quanh đúng 2 cách tổ chức danh sách chờ <code>OPEN</code> (<code>L</code>): <strong>FIFO / Sắp toàn cục</strong> và <strong>LIFO / Sắp cục bộ</strong>.</p>
+
+        <h2>1. Sơ đồ 2 trục FIFO vs LIFO</h2>
+        <pre class="utt-diagram mono">NHÁNH FIFO / SẮP TOÀN CỤC (Ưu tiên theo toàn danh sách OPEN / L)
+  [BFS]  ──(+ h(v), sắp toàn bộ OPEN tăng theo h)──▶  [Best-First]  ──(+ g(v), f = g + h)──▶  [A*]
+
+NHÁNH LIFO / SẮP CỤC BỘ (Chỉ sắp con L1, rồi ghép L1 lên đầu OPEN)
+  [DFS]  ──(+ h(v), sắp con L1, ghép đầu OPEN)───▶  [Leo đồi (L)]  ──(+ g(v), cắt f(u) > min)─▶  [Nhánh-cận]
+
+BIẾN THỂ CẮT THEO MỨC / ĐỘ RỘNG
+  [DLS] (cắt độ sâu ℓ, gốc mức 0)  ──▶  [IDS] (lặp ℓ = 0, 1, 2, …)
+  [Beam] (mở từng mức, gộp trùng cùng mức, giữ tối đa k đỉnh tốt nhất)</pre>
+
+        <h2>2. Điểm khác sống còn giữa Best-First và Leo đồi (Slide 109)</h2>
+        <p>Sau khi mở rộng <code>D(6)</code> ở Đề 3 trong lúc danh sách chờ đang còn <code>E(7), C(15)</code> và các con mới của <code>D</code> là <code>I(8), F(10)</code>:</p>
+        <div class="utt-table-scroll">
+          <table class="utt-table">
+            <thead>
+              <tr><th>Tiêu chí</th><th>Best-First theo h</th><th>Leo đồi theo L</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Quy tắc ghép danh sách</td><td>Xếp lại toàn bộ OPEN / L</td><td>Chỉ xếp con L1 rồi ghép lên đầu L</td></tr>
+              <tr><td>Danh sách kế tiếp</td><td class="mono">E(7), I(8), F(10), C(15)</td><td class="mono">I(8), F(10), E(7), C(15)</td></tr>
+              <tr><td>Đỉnh rút tiếp theo</td><td class="mono">E</td><td class="mono">I</td></tr>
+              <tr><td>Đường nghiệm thu được</td><td class="mono">A → E → G → B</td><td class="mono">A → D → I → B</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. 5 lỗi kinh điển sinh viên UTT hay mất điểm</h2>
+        <ol class="utt-guide-list">
+          <li><strong>Chép cột Thứ tự duyệt (u) thành Đường nghiệm:</strong> Ví dụ viết <code>A → D → E → K → I → B</code> dù <code>K</code> không nối tới <code>I</code>. Luôn truy vết ngược theo đỉnh cha từ đích về đầu.</li>
+          <li><strong>Quên điều kiện dừng đúng lúc:</strong> BFS/DFS dừng ngay khi rút đích; ngược lại <code>A*</code> và Nhánh-cận <em>không dừng khi mới sinh con là đích</em>: <code>A*</code> dừng khi rút đích ở đầu <code>L</code>, còn Nhánh-cận cập nhật <code>min ← g(u)</code> và chỉ dừng khi cạn <code>OPEN</code> hoặc gặp <code>f(u) &gt; min</code>.</li>
+          <li><strong>Nhầm 2 vai trò chữ L giữa các slide:</strong> Ở Leo đồi và <code>A*</code>, <code>L</code> là danh sách chờ chính; còn ở Nhánh-cận (Slide 132), <code>L</code> là danh sách con vừa sinh trước khi ghép đầu <code>OPEN</code>.</li>
+          <li><strong>Cắt nhầm khi f(u) = min hoặc bị đánh lừa bởi hình Slide 128:</strong> Công thức chuẩn là dấu <code>&gt;</code> nghiêm ngặt (<code>f(u) &gt; min</code>); nếu bằng <code>min</code> vẫn giữ nhánh để không bỏ sót nghiệm.</li>
+          <li><strong>Viết thiếu thay số hoặc nhầm chỉ số phụ:</strong> Cột <code>g(v)</code> và <code>f(v)</code> viết đủ 2 tầng (<code>g(E₂) = 7 + 4 = 11</code>); đỉnh xuất hiện lại ở nhánh khác gắn <code>E₁, E₂</code> (hoặc <code>X1₍₁₎, X1₍₂₎</code> nếu kết thúc bằng số).</li>
+        </ol>
+
+        <div class="utt-guide-foot">
+          <button type="button" class="utt-btn utt-btn-primary" id="uttBackPracticeBtn">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Quay lại Thực hành kẻ bảng
+          </button>
         </div>
       </section>
     </main>
+
+    <!-- NGĂN GIẢI THÍCH NGỮ CẢNH: SIDEBAR PHẢI TỐI (PC) / BOTTOM SHEET (MOBILE) -->
+    <aside id="uttExplainDrawer" class="utt-drawer" hidden aria-label="Giải thích chi tiết" aria-live="polite">
+      <div class="utt-drawer-handle" aria-hidden="true"></div>
+      <div class="utt-drawer-head">
+        <div>
+          <span id="uttDrawerBadge" class="utt-drawer-badge">Giải thích bước</span>
+          <h2 id="uttDrawerTitle">Chọn một bước hoặc cột để xem</h2>
+        </div>
+        <button type="button" id="uttDrawerClose" class="utt-icon-btn" aria-label="Đóng giải thích (Esc)" title="Đóng (Esc)">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="uttDrawerBody" class="utt-drawer-body"></div>
+    </aside>
+
+    <div id="uttToast" class="utt-toast" role="status" aria-live="polite" hidden></div>
   </div>
 
-  <script type="module">
-    import { initTheme, toggleTheme } from '../src/ui/tokens.js';
-    const btn = document.getElementById('themeToggle');
-    const syncIcon = (t) => { btn.innerHTML = `<i class="fa-solid ${t.name === 'dark' ? 'fa-sun' : 'fa-moon'}" aria-hidden="true"></i>`; };
-    syncIcon(initTheme());
-    btn.addEventListener('click', () => syncIcon(toggleTheme()));
-  </script>
+  <script type="module" src="../src/utt/main.js"></script>
 </body>
 </html>
