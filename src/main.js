@@ -421,7 +421,11 @@ function renderHomeBar() {
   }
   els.filterBar.innerHTML = `<div class="filter-chips">${chips}</div>`;
   // sync header segmented tabs
-  els.segTabs.querySelectorAll('.seg-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === homeTab));
+  els.segTabs.querySelectorAll('.seg-tab').forEach((b) => {
+    const active = b.dataset.tab === homeTab;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
 }
 
 function renderHomeGrid() {
@@ -1103,6 +1107,7 @@ function wireEvents() {
     if (!tab) return;
     homeTab = tab.dataset.tab;
     homeFilter = '';
+    if (view !== 'home') { showView('home'); return; }
     renderHomeBar();
     renderHomeGrid();
   });
@@ -1112,7 +1117,10 @@ function wireEvents() {
     const chip = e.target.closest('.filter-btn');
     if (chip) { homeFilter = chip.dataset.f || ''; renderHomeBar(); renderHomeGrid(); }
   });
-  els.searchInput.addEventListener('input', () => renderHomeGrid());
+  els.searchInput.addEventListener('input', () => {
+    if (view !== 'home') showView('home');
+    else renderHomeGrid();
+  });
   els.problemGrid.addEventListener('click', (e) => {
     const card = e.target.closest('[data-scenario]');
     if (card) openScenario(card.dataset.scenario);
